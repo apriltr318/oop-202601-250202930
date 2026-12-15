@@ -32,3 +32,10 @@ Salin setiap pertanyaan ambigu (nomor 1 sampai 7) ke sini dan jawab. Contoh:
   **Denda Progresif = Denda Flat + (Denda Flat × Hari Terlambat / 30)**
 
 Dengan rumus ini, denda progresif tidak lebih murah dari denda flat dan nilainya meningkat seiring bertambahnya hari keterlambatan.
+
+## A-02: Pemetaan hierarki aset ke satu tabel
+- Pertanyaan: Bagaimana menyimpan objek Ruang, Laptop, dan AlatLab ke dalam database?
+- Keputusan: Menggunakan satu tabel `aset` dengan kolom `jenis` sebagai penanda jenis aset. Setiap jenis menggunakan kolom atributnya masing-masing, sedangkan kolom yang tidak digunakan dibiarkan NULL.
+- Alasan: Skema database yang disediakan sudah mendukung penyimpanan seluruh jenis aset dalam satu tabel. Pendekatan ini memudahkan pencarian dan pengelolaan data aset.
+- Dampak ke kode: Metode `simpan()` dan `dariBaris()` pada `JdbcAsetDAO` memetakan objek turunan ke kolom tabel aset. Metode `dariBaris()` menggunakan `AsetFactory` untuk membentuk kembali objek berdasarkan kolom `jenis`.
+- Tes yang membuktikan: `Minggu11DaoTest.simpanLaluCariRuang()`, `Minggu11DaoTest.simpanLaluCariLaptop()`, dan `Minggu11DaoTest.semuaMengembalikanSemuaAset()`.
