@@ -1,6 +1,7 @@
 package id.ac.upb.asetpinjam.api.aset;
 
 import java.util.List;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,23 +29,45 @@ public class AsetController {
         this.service = service;
     }
 
+    /**
+     * Membuat aset baru.
+     * Mengembalikan HTTP 201 Created dan isi aset.
+     */
     @PostMapping
-    public ResponseEntity<AsetResponse> buat(@RequestBody AsetRequest permintaan) {
-        throw new UnsupportedOperationException("TODO minggu 12: AsetController.buat");
+    public ResponseEntity<AsetResponse> buat(
+            @RequestBody AsetRequest permintaan) {
+
+        AsetResponse hasil = service.buat(permintaan);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(hasil);
     }
 
+    /**
+     * Mengambil seluruh daftar aset.
+     */
     @GetMapping
     public List<AsetResponse> semua() {
-        throw new UnsupportedOperationException("TODO minggu 12: AsetController.semua");
+        return service.semua();
     }
 
+    /**
+     * Mengambil aset berdasarkan kode.
+     */
     @GetMapping("/{kode}")
     public AsetResponse cari(@PathVariable String kode) {
-        throw new UnsupportedOperationException("TODO minggu 12: AsetController.cari");
+        return service.cari(kode);
     }
 
+    /**
+     * Menghapus aset berdasarkan kode.
+     * Mengembalikan HTTP 204 No Content.
+     */
     @DeleteMapping("/{kode}")
     public ResponseEntity<Void> hapus(@PathVariable String kode) {
-        throw new UnsupportedOperationException("TODO minggu 12: AsetController.hapus");
+        service.hapus(kode);
+
+        return ResponseEntity.noContent().build();
     }
 }

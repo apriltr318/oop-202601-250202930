@@ -1,5 +1,8 @@
 package id.ac.upb.asetpinjam.api.aset;
 
+import id.ac.upb.asetpinjam.factory.AsetFactory;
+import id.ac.upb.asetpinjam.model.Aset;
+import id.ac.upb.asetpinjam.model.JenisAset;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -17,25 +20,106 @@ public class AsetService {
     }
 
     /**
-     * TODO minggu 12: buat aset dari permintaan lalu simpan.
-     * Minggu 13: kode yang sudah ada melempar AsetSudahAdaException.
+     * Membuat objek aset dari request, lalu menyimpannya.
      */
     public AsetResponse buat(AsetRequest permintaan) {
-        throw new UnsupportedOperationException("TODO minggu 12: AsetService.buat");
+        if (permintaan == null) {
+            throw new IllegalArgumentException(
+                    "Permintaan aset wajib diisi");
+        }
+
+        JenisAset jenis = permintaan.jenis();
+
+        if (jenis == null) {
+            throw new IllegalArgumentException(
+                    "Jenis aset wajib diisi");
+        }
+
+        String[] atribut = switch (jenis) {
+
+            case RUANG -> {
+                if (permintaan.kapasitas() == null) {
+                    throw new IllegalArgumentException(
+                            "Kapasitas ruang wajib diisi");
+                }
+
+                yield new String[]{
+                    String.valueOf(permintaan.kapasitas())
+                };
+            }
+
+            case LAPTOP -> {
+                if (permintaan.spesifikasi() == null
+                        || permintaan.spesifikasi().isBlank()
+                        || permintaan.nomorInventaris() == null
+                        || permintaan.nomorInventaris().isBlank()) {
+                    throw new IllegalArgumentException(
+                            "Spesifikasi dan nomor inventaris laptop wajib diisi");
+                }
+
+                yield new String[]{
+                    permintaan.spesifikasi(),
+                    permintaan.nomorInventaris()
+                };
+            }
+
+            case ALAT_LAB -> {
+                if (permintaan.laboratorium() == null
+                        || permintaan.laboratorium().isBlank()
+                        || permintaan.tingkatRisiko() == null
+                        || permintaan.tingkatRisiko().isBlank()) {
+                    throw new IllegalArgumentException(
+                            "Laboratorium dan tingkat risiko wajib diisi");
+                }
+
+                yield new String[]{
+                    permintaan.laboratorium(),
+                    permintaan.tingkatRisiko()
+                };
+            }
+        };
+
+        Aset aset = AsetFactory.buat(
+                jenis,
+                permintaan.kode(),
+                permintaan.nama(),
+                atribut
+        );
+
+        repository.simpan(aset);
+
+        return AsetResponse.dari(aset);
     }
 
-    /** TODO minggu 12: tidak ketemu melempar AsetTidakDitemukanException. */
+    /**
+     * Mencari aset berdasarkan kode.
+     */
     public AsetResponse cari(String kode) {
-        throw new UnsupportedOperationException("TODO minggu 12: AsetService.cari");
+        Aset aset = repository.cariByKode(kode)
+                .orElseThrow(() ->
+                        new AsetTidakDitemukanException(kode));
+
+        return AsetResponse.dari(aset);
     }
 
-    /** TODO minggu 12. */
+    /**
+     * Mengambil seluruh aset.
+     */
     public List<AsetResponse> semua() {
-        throw new UnsupportedOperationException("TODO minggu 12: AsetService.semua");
+        return repository.semua()
+                .stream()
+                .map(AsetResponse::dari)
+                .toList();
     }
 
-    /** TODO minggu 12: tidak ketemu melempar AsetTidakDitemukanException. */
+    /**
+     * Menghapus aset berdasarkan kode.
+     */
     public void hapus(String kode) {
-        throw new UnsupportedOperationException("TODO minggu 12: AsetService.hapus");
+        boolean terhapus = repository.hapus(kode);
+
+        if (!terhapus) {
+            throw new AsetTidakDitemukanException(kode);
+        }
     }
 }

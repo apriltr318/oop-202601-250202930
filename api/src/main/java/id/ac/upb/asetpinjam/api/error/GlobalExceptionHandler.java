@@ -1,5 +1,10 @@
-package id.ac.upb.asetpinjam.api.error;
+﻿package id.ac.upb.asetpinjam.api.error;
 
+import id.ac.upb.asetpinjam.api.aset.AsetTidakDitemukanException;
+import java.util.Map;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
@@ -14,4 +19,41 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+
+    /**
+     * Aset tidak ditemukan menghasilkan HTTP 404.
+     */
+    @ExceptionHandler(AsetTidakDitemukanException.class)
+    public ResponseEntity<KesalahanApi> tanganiAsetTidakDitemukan(
+            AsetTidakDitemukanException e) {
+
+        KesalahanApi respons = new KesalahanApi(
+                HttpStatus.NOT_FOUND.value(),
+                e.getMessage(),
+                Map.of()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(respons);
+    }
+
+    /**
+     * Kesalahan argumen menghasilkan HTTP 400.
+     */
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<KesalahanApi> tanganiArgumenTidakSah(
+            IllegalArgumentException e) {
+
+        KesalahanApi respons = new KesalahanApi(
+                HttpStatus.BAD_REQUEST.value(),
+                e.getMessage(),
+                Map.of()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(respons);
+    }
 }
