@@ -1,4 +1,4 @@
-﻿package id.ac.upb.asetpinjam.api.error;
+package id.ac.upb.asetpinjam.api.error;
 
 import id.ac.upb.asetpinjam.api.aset.AsetTidakDitemukanException;
 import java.util.Map;
