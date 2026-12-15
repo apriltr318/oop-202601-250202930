@@ -86,6 +86,10 @@ public class AsetService {
                 atribut
         );
 
+        if (repository.cariByKode(aset.getKode()).isPresent()) {
+            throw new AsetSudahAdaException(aset.getKode());
+        }
+
         repository.simpan(aset);
 
         return AsetResponse.dari(aset);
