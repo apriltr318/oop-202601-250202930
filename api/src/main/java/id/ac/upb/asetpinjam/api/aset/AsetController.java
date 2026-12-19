@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
 
 /**
  * Minggu 12. Kontrak HTTP:
@@ -35,7 +36,7 @@ public class AsetController {
      */
     @PostMapping
     public ResponseEntity<AsetResponse> buat(
-            @RequestBody AsetRequest permintaan) {
+        @Valid @RequestBody AsetRequest permintaan) {
 
         AsetResponse hasil = service.buat(permintaan);
 

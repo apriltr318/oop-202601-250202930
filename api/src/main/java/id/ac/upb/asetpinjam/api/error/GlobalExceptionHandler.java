@@ -1,9 +1,12 @@
 package id.ac.upb.asetpinjam.api.error;
 
+import id.ac.upb.asetpinjam.api.aset.AsetSudahAdaException;
 import id.ac.upb.asetpinjam.api.aset.AsetTidakDitemukanException;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -42,18 +45,51 @@ public class GlobalExceptionHandler {
     /**
      * Kesalahan argumen menghasilkan HTTP 400.
      */
-    @ExceptionHandler(IllegalArgumentException.class)
+    @ExceptionHandler(AsetSudahAdaException.class)
     public ResponseEntity<KesalahanApi> tanganiArgumenTidakSah(
-            IllegalArgumentException e) {
+            AsetSudahAdaException e) {
 
         KesalahanApi respons = new KesalahanApi(
-                HttpStatus.BAD_REQUEST.value(),
+                HttpStatus.CONFLICT.value(),
                 e.getMessage(),
                 Map.of()
         );
 
         return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
+                .status(HttpStatus.CONFLICT)
                 .body(respons);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<KesalahanApi> tanganiValidasiGagal(
+            MethodArgumentNotValidException e) {
+
+        Map<String, String> kesalahan = new LinkedHashMap<>();
+
+        e.getBindingResult().getFieldErrors().forEach(error ->
+                kesalahan.putIfAbsent(
+                        error.getField(),
+                        error.getDefaultMessage() == null
+                                ? "Nilai tidak valid"
+                                : error.getDefaultMessage()));
+
+        KesalahanApi respons = new KesalahanApi(
+                HttpStatus.BAD_REQUEST.value(),
+                "Validasi input gagal",
+                kesalahan);
+
+        return ResponseEntity.badRequest().body(respons);
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<KesalahanApi> tanganiAsetSudahAda(
+            AsetSudahAdaException e) {
+
+        KesalahanApi respons = new KesalahanApi(
+                HttpStatus.BAD_REQUEST.value(),
+                e.getMessage(),
+                Map.of());
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(respons);
     }
 }
